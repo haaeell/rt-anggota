@@ -30,20 +30,22 @@
     </style>
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-900 antialiased">
+@php($isPublicShare = $publicShare ?? false)
 <div class="min-h-screen">
     <nav class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur">
         <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div class="flex h-16 items-center justify-between gap-4">
-                <a href="{{ route('rt.index') }}" class="group flex items-center gap-3">
+                <a href="{{ $isPublicShare ? '#' : route('rt.index') }}" class="group flex items-center gap-3" @if($isPublicShare) onclick="return false" @endif>
                     <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-red-700 text-white shadow-sm transition group-hover:bg-red-800">
                         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15a2.25 2.25 0 0 1 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25Z"/></svg>
                     </span>
                     <div class="leading-tight">
                         <div class="text-sm font-bold tracking-tight text-slate-900 sm:text-base">Rekap Suara</div>
-                        <div class="text-[11px] font-medium text-slate-500 sm:text-xs">Data RT & Anggota</div>
+                        <div class="text-[11px] font-medium text-slate-500 sm:text-xs">{{ $isPublicShare ? 'Tampilan Read-Only' : 'Data RT & Anggota' }}</div>
                     </div>
                 </a>
 
+                @unless($isPublicShare)
                 <div class="hidden items-center gap-1 md:flex">
                     <a href="{{ route('rt.index') }}" class="rounded-lg px-3 py-2 text-sm font-medium transition {{ request()->routeIs('rt.index') ? 'bg-red-50 text-red-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">Rekap</a>
                     <a href="{{ route('rt.daftar') }}" class="rounded-lg px-3 py-2 text-sm font-medium transition {{ request()->routeIs('rt.daftar') ? 'bg-red-50 text-red-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">Daftar RT</a>
@@ -75,8 +77,15 @@
                 <button id="mobile-nav-toggle" type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 md:hidden" aria-expanded="false" aria-controls="mobile-nav" aria-label="Buka menu">
                     <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
                 </button>
+                @else
+                <div class="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-600">
+                    <svg class="h-4 w-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M2.036 12.322a1.012 1.012 0 0 1 0-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178Z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z"/></svg>
+                    Read Only
+                </div>
+                @endunless
             </div>
 
+            @unless($isPublicShare)
             <div id="mobile-nav" class="hidden border-t border-slate-100 py-3 md:hidden">
                 <div class="flex flex-col gap-1">
                     <a href="{{ route('rt.index') }}" class="rounded-lg px-3 py-2.5 text-sm font-medium {{ request()->routeIs('rt.index') ? 'bg-red-50 text-red-700' : 'text-slate-700 hover:bg-slate-50' }}">Rekap</a>
@@ -95,6 +104,7 @@
                     @endauth
                 </div>
             </div>
+            @endunless
         </div>
     </nav>
 
@@ -109,6 +119,7 @@
         @yield('content')
     </main>
 </div>
+@unless($isPublicShare)
 <script>
     document.getElementById('mobile-nav-toggle')?.addEventListener('click', function () {
         const menu = document.getElementById('mobile-nav');
@@ -117,6 +128,7 @@
         menu.classList.toggle('hidden', expanded);
     });
 </script>
+@endunless
 @stack('scripts')
 </body>
 </html>

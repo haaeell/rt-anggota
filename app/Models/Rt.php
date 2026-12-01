@@ -4,10 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Str;
 
 class Rt extends Model
 {
-    protected $fillable = ['nomor', 'keterangan', 'dpt', 'suara_lawan'];
+    protected $fillable = ['nomor', 'keterangan', 'dpt', 'suara_lawan', 'share_token'];
+
+    protected $hidden = ['share_token'];
 
     protected function casts(): array
     {
@@ -38,5 +41,31 @@ class Rt extends Model
         }
 
         return 'RT '.$nomor;
+    }
+
+    public function ensureShareToken(): string
+    {
+        if (is_string($this->share_token) && $this->share_token !== '') {
+            return $this->share_token;
+        }
+
+        do {
+            $token = Str::random(48);
+        } while (static::query()->where('share_token', $token)->exists());
+
+        $this->forceFill(['share_token' => $token])->save();
+
+        return $token;
+    }
+
+    public function regenerateShareToken(): string
+    {
+        do {
+            $token = Str::random(48);
+        } while (static::query()->where('share_token', $token)->exists());
+
+        $this->forceFill(['share_token' => $token])->save();
+
+        return $token;
     }
 }

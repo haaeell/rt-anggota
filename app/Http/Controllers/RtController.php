@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Anggota;
+use App\Models\AppSetting;
 use App\Models\Koordinator;
 use App\Models\Rt;
 use Illuminate\Http\RedirectResponse;
@@ -20,6 +21,8 @@ class RtController extends Controller
             ->orderByRaw('CAST(nomor AS INTEGER), nomor')
             ->get();
 
+        $rts->each->ensureShareToken();
+
         $summary = [
             'rt' => $rts->count(),
             'koordinator' => Koordinator::count(),
@@ -36,7 +39,9 @@ class RtController extends Controller
             'suara_lawan' => $rts->pluck('suara_lawan')->values(),
         ];
 
-        return view('rt.index', compact('rts', 'summary', 'chart'));
+        $globalShareUrl = route('share.all', ['token' => AppSetting::globalShareToken()]);
+
+        return view('rt.index', compact('rts', 'summary', 'chart', 'globalShareUrl'));
     }
 
     public function daftar(): View
@@ -45,6 +50,8 @@ class RtController extends Controller
             ->withCount(['daftarKoordinator', 'anggota'])
             ->orderByRaw('CAST(nomor AS INTEGER), nomor')
             ->get();
+
+        $rts->each->ensureShareToken();
 
         return view('rt.daftar', compact('rts'));
     }
@@ -57,7 +64,8 @@ class RtController extends Controller
     public function store(Request $request): RedirectResponse
     {
         $data = $this->validated($request);
-        Rt::create($data);
+        $rt = Rt::create($data);
+        $rt->ensureShareToken();
 
         return redirect()->route('rt.index')->with('success', 'RT berhasil ditambahkan.');
     }
@@ -90,6 +98,20 @@ class RtController extends Controller
         $rt->daftarKoordinator()->delete();
 
         return redirect()->route('rt.index')->with('success', 'Data anggota dan koordinator di '.$label.' berhasil dihapus. RT tetap ada.');
+    }
+
+    public function regenerateGlobalShare(): RedirectResponse
+    {
+        AppSetting::regenerateGlobalShareToken();
+
+        return back()->with('success', 'Link share semua RT berhasil diperbarui. Link lama tidak berlaku.');
+    }
+
+    public function regenerateShare(Rt $rt): RedirectResponse
+    {
+        $rt->regenerateShareToken();
+
+        return back()->with('success', 'Link share '.$rt->label.' berhasil diperbarui. Link lama tidak berlaku.');
     }
 
     private function validated(Request $request, ?Rt $rt = null): array
