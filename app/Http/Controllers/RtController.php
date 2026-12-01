@@ -83,6 +83,15 @@ class RtController extends Controller
         return redirect()->route('rt.index')->with('success', $label.' berhasil dihapus.');
     }
 
+    public function kosongkan(Rt $rt): RedirectResponse
+    {
+        $label = $rt->label;
+        $rt->anggota()->delete();
+        $rt->daftarKoordinator()->delete();
+
+        return redirect()->route('rt.index')->with('success', 'Data anggota dan koordinator di '.$label.' berhasil dihapus. RT tetap ada.');
+    }
+
     private function validated(Request $request, ?Rt $rt = null): array
     {
         return $request->validate([

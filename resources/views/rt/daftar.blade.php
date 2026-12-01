@@ -43,6 +43,10 @@
                             <td class="px-5 py-3">
                                 <div class="flex justify-end gap-2">
                                     <a href="{{ route('rt.edit', $rt) }}" class="btn-ghost !px-2.5 !py-1.5 !text-xs">Ubah</a>
+                                    <form action="{{ route('rt.kosongkan', $rt) }}" method="POST" onsubmit="return confirm('Hapus semua data di {{ $rt->label }}? Semua koordinator dan anggota akan dihapus, tetapi RT tetap ada.');">
+                                        @csrf
+                                        <button type="submit" class="btn-ghost !px-2.5 !py-1.5 !text-xs !border-amber-200 !text-amber-700 hover:!bg-amber-50">Kosongkan</button>
+                                    </form>
                                     <form action="{{ route('rt.destroy', $rt) }}" method="POST" onsubmit="return confirm('Hapus {{ $rt->label }}? Semua koordinator dan anggota di RT ini akan ikut terhapus.');">
                                         @csrf
                                         @method('DELETE')
@@ -73,12 +77,16 @@
                         <div><span class="font-semibold text-slate-700">{{ $rt->dpt }}</span> DPT</div>
                     </div>
                 </div>
-                <div class="mt-3 grid grid-cols-2 gap-2">
+                <div class="mt-3 grid grid-cols-3 gap-2">
                     <a href="{{ route('rt.edit', $rt) }}" class="btn-ghost !w-full !text-xs">Ubah</a>
+                    <form action="{{ route('rt.kosongkan', $rt) }}" method="POST" onsubmit="return confirm('Hapus semua data di {{ $rt->label }}? Semua koordinator dan anggota akan dihapus, tetapi RT tetap ada.');">
+                        @csrf
+                        <button type="submit" class="btn-ghost !w-full !text-xs !border-amber-200 !text-amber-700 hover:!bg-amber-50">Kosongkan</button>
+                    </form>
                     <form action="{{ route('rt.destroy', $rt) }}" method="POST" onsubmit="return confirm('Hapus {{ $rt->label }}? Semua koordinator dan anggota di RT ini akan ikut terhapus.');">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="btn-danger !w-full !text-xs">Hapus</button>
+                        <button type="submit" class="btn-danger !w-full !text-xs">Hapus RT</button>
                     </form>
                 </div>
             </div>
