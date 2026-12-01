@@ -1,86 +1,117 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>@yield('title', 'Rekap Suara')</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@yield('title', 'Rekap Suara') - Rekap Suara</title>
+    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdn.tailwindcss.com"></script>
     <style type="text/tailwindcss">
         @layer base {
-            body { font-family: 'Plus Jakarta Sans', sans-serif; }
+            body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
             [x-cloak] { display: none !important; }
         }
         @layer components {
-            .btn-primary { @apply inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg bg-red-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-red-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2; }
-            .btn-ghost { @apply inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 text-sm font-medium text-slate-700 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2; }
-            .btn-danger { @apply inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm font-medium text-red-700 transition hover:bg-red-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 focus-visible:ring-offset-2; }
-            .input { @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-base text-slate-900 shadow-sm placeholder:text-slate-400 focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-100 sm:text-sm; }
+            .btn-primary { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-red-700 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-red-800 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2; }
+            .btn-ghost { @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2; }
+            .btn-danger { @apply inline-flex items-center justify-center gap-2 rounded-xl bg-rose-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-500 focus:ring-offset-2; }
+            .input { @apply block w-full rounded-xl border-slate-300 text-sm shadow-sm focus:border-red-500 focus:ring-red-500; }
             .label { @apply mb-1.5 block text-sm font-medium text-slate-700; }
-            .err { @apply mt-1 text-sm text-red-600; }
-            .card { @apply rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]; }
+            .err { @apply mt-1.5 text-xs text-rose-600; }
+            .card { @apply rounded-2xl border border-slate-200 bg-white shadow-sm; }
         }
     </style>
-    @stack('head')
 </head>
-<body class="min-w-0 bg-slate-50 text-slate-800 antialiased">
-    <header class="sticky top-0 z-30 border-b border-red-100 bg-white/95 backdrop-blur print:hidden">
-        <div class="mx-auto max-w-6xl px-4 sm:px-6">
-            <div class="flex items-center justify-between gap-3 py-3 sm:py-4">
-                <a href="{{ route('rt.index') }}" class="flex min-w-0 items-center gap-3">
-                    <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-700 text-white shadow-sm sm:h-11 sm:w-11">
-                        <svg class="h-5 w-5 sm:h-6 sm:w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-5H9v5H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
-                    </div>
-                    <div class="min-w-0">
-                        <p class="truncate text-base font-bold leading-tight text-slate-900 sm:text-lg">Rekap Suara</p>
-                        <p class="truncate text-xs text-slate-500 sm:text-sm">Pendataan koordinator dan anggota</p>
+<body class="min-h-screen bg-slate-100 text-slate-900 antialiased">
+<div class="min-h-screen">
+    <nav class="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur">
+        <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div class="flex h-16 items-center justify-between gap-4">
+                <a href="{{ route('rt.index') }}" class="group flex items-center gap-3">
+                    <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-red-700 text-white shadow-sm transition group-hover:bg-red-800">
+                        <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 0 0 2.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 0 0-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 0 0 .75-.75 2.25 2.25 0 0 0-.1-.664m-5.8 0A2.251 2.251 0 0 1 13.5 2.25H15a2.25 2.25 0 0 1 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25Z"/></svg>
+                    </span>
+                    <div class="leading-tight">
+                        <div class="text-sm font-bold tracking-tight text-slate-900 sm:text-base">Rekap Suara</div>
+                        <div class="text-[11px] font-medium text-slate-500 sm:text-xs">Data RT & Anggota</div>
                     </div>
                 </a>
-                <button type="button" id="menu-toggle" class="btn-ghost !min-h-[40px] !px-3 md:hidden" aria-expanded="false" aria-controls="mobile-nav">
-                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
-                    <span class="sr-only">Menu</span>
-                </button>
-                <nav class="hidden items-center gap-2 md:flex">
-                    <a href="{{ route('rt.daftar') }}" class="btn-ghost">Daftar RT</a>
-                    <a href="{{ route('koordinator.index') }}" class="btn-ghost">Daftar Koordinator</a>
-                    <a href="{{ route('anggota.import.form') }}" class="btn-ghost"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 12 4-4m-4 4-4-4M4 20h16"/></svg>Import</a>
-                    <a href="{{ route('anggota.create') }}" class="btn-primary"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3M8 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-6 8v-1a6 6 0 0 1 12 0v1"/></svg>Tambah anggota</a>
-                </nav>
-            </div>
-            <nav id="mobile-nav" class="hidden border-t border-slate-100 pb-4 pt-3 md:hidden">
-                <div class="grid grid-cols-2 gap-2">
-                    <a href="{{ route('rt.daftar') }}" class="btn-ghost !w-full">Daftar RT</a>
-                    <a href="{{ route('koordinator.index') }}" class="btn-ghost !w-full">Koordinator</a>
-                    <a href="{{ route('anggota.import.form') }}" class="btn-ghost !w-full">Import Excel</a>
-                    <a href="{{ route('anggota.create') }}" class="btn-primary !w-full">Tambah anggota</a>
-                </div>
-            </nav>
-        </div>
-    </header>
 
-    <main class="mx-auto max-w-6xl px-4 py-5 sm:px-6 sm:py-8">
+                <div class="hidden items-center gap-1 md:flex">
+                    <a href="{{ route('rt.index') }}" class="rounded-lg px-3 py-2 text-sm font-medium transition {{ request()->routeIs('rt.index') ? 'bg-red-50 text-red-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">Rekap</a>
+                    <a href="{{ route('rt.daftar') }}" class="rounded-lg px-3 py-2 text-sm font-medium transition {{ request()->routeIs('rt.daftar') ? 'bg-red-50 text-red-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">Daftar RT</a>
+                    <a href="{{ route('koordinator.index') }}" class="rounded-lg px-3 py-2 text-sm font-medium transition {{ request()->routeIs('koordinator.index') ? 'bg-red-50 text-red-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900' }}">Koordinator</a>
+                </div>
+
+                <div class="hidden items-center gap-2 md:flex">
+                    @auth
+                        <a href="{{ route('anggota.import.form') }}" class="btn-ghost !px-3 !py-2">
+                            <svg class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5"/></svg>
+                            Import
+                        </a>
+                        <span class="hidden max-w-[140px] truncate text-sm text-slate-500 lg:block">{{ Auth::user()->name }}</span>
+                        <form action="{{ route('logout') }}" method="POST">
+                            @csrf
+                            <button type="submit" class="btn-ghost !px-3 !py-2 !text-slate-600">
+                                <svg class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3.25h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21.25h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75"/></svg>
+                                Keluar
+                            </button>
+                        </form>
+                    @else
+                        <a href="{{ route('login') }}" class="btn-ghost !px-3 !py-2">
+                            <svg class="h-4 w-4 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3.25h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21.25h6a2.25 2.25 0 0 0 2.25-2.25V15m3 0 3-3m0 0-3-3m3 3H9"/></svg>
+                            Login Admin
+                        </a>
+                    @endauth
+                </div>
+
+                <button id="mobile-nav-toggle" type="button" class="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-50 md:hidden" aria-expanded="false" aria-controls="mobile-nav" aria-label="Buka menu">
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg>
+                </button>
+            </div>
+
+            <div id="mobile-nav" class="hidden border-t border-slate-100 py-3 md:hidden">
+                <div class="flex flex-col gap-1">
+                    <a href="{{ route('rt.index') }}" class="rounded-lg px-3 py-2.5 text-sm font-medium {{ request()->routeIs('rt.index') ? 'bg-red-50 text-red-700' : 'text-slate-700 hover:bg-slate-50' }}">Rekap</a>
+                    <a href="{{ route('rt.daftar') }}" class="rounded-lg px-3 py-2.5 text-sm font-medium {{ request()->routeIs('rt.daftar') ? 'bg-red-50 text-red-700' : 'text-slate-700 hover:bg-slate-50' }}">Daftar RT</a>
+                    <a href="{{ route('koordinator.index') }}" class="rounded-lg px-3 py-2.5 text-sm font-medium {{ request()->routeIs('koordinator.index') ? 'bg-red-50 text-red-700' : 'text-slate-700 hover:bg-slate-50' }}">Koordinator</a>
+                    <div class="my-1 border-t border-slate-100"></div>
+                    @auth
+                        <a href="{{ route('anggota.import.form') }}" class="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Import Excel</a>
+                        <div class="px-3 py-2 text-xs text-slate-500">Masuk sebagai {{ Auth::user()->name }}</div>
+                        <form action="{{ route('logout') }}" method="POST" class="px-1">
+                            @csrf
+                            <button type="submit" class="w-full rounded-lg px-2 py-2.5 text-left text-sm font-medium text-rose-600 hover:bg-rose-50">Keluar</button>
+                        </form>
+                    @else
+                        <a href="{{ route('login') }}" class="rounded-lg px-3 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50">Login Admin</a>
+                    @endauth
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         @if (session('success'))
-            <div class="mb-5 flex items-start gap-3 rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 print:hidden sm:mb-6">
-                <svg class="mt-0.5 h-5 w-5 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
-                <span>{{ session('success') }}</span>
+            <div class="mb-6 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+                <svg class="mt-0.5 h-5 w-5 shrink-0 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+                <div>{{ session('success') }}</div>
             </div>
         @endif
 
         @yield('content')
     </main>
-    <script>
-        (function () {
-            const btn = document.getElementById('menu-toggle');
-            const nav = document.getElementById('mobile-nav');
-            if (!btn || !nav) return;
-            btn.addEventListener('click', () => {
-                const open = nav.classList.toggle('hidden') === false;
-                btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-            });
-        })();
-    </script>
-    @stack('scripts')
+</div>
+<script>
+    document.getElementById('mobile-nav-toggle')?.addEventListener('click', function () {
+        const menu = document.getElementById('mobile-nav');
+        const expanded = this.getAttribute('aria-expanded') === 'true';
+        this.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+        menu.classList.toggle('hidden', expanded);
+    });
+</script>
+@stack('scripts')
 </body>
 </html>

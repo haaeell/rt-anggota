@@ -9,10 +9,12 @@
             <h1 class="text-2xl font-bold tracking-tight text-slate-900">Daftar Koordinator</h1>
             <p class="mt-1 text-sm text-slate-600">Kelola koordinator, ubah nama, atau hapus koordinator.</p>
         </div>
+        @auth
         <a href="{{ route('koordinator.create') }}" class="btn-primary">
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
             Tambah Koordinator
         </a>
+        @endauth
     </div>
 
     <div class="card p-4">
@@ -53,6 +55,7 @@
                             <td class="px-5 py-3 text-slate-700">{{ $koordinator->rt?->label ?? '-' }}</td>
                             <td class="px-5 py-3 text-slate-700">{{ $koordinator->anggota_count }}</td>
                             <td class="px-5 py-3">
+                                @auth
                                 <div class="flex justify-end gap-2">
                                     <a href="{{ route('koordinator.edit', $koordinator) }}" class="btn-ghost !px-2.5 !py-1.5 !text-xs">Ubah</a>
                                     <form action="{{ route('koordinator.destroy', $koordinator) }}" method="POST" onsubmit="return confirm('Hapus koordinator {{ e($koordinator->nama) }}? {{ $koordinator->anggota_count }} anggota akan dipindahkan ke Tanpa koordinator.');">
@@ -61,6 +64,9 @@
                                         <button type="submit" class="btn-danger !px-2.5 !py-1.5 !text-xs">Hapus</button>
                                     </form>
                                 </div>
+                                @else
+                                <span class="text-xs text-slate-400">Lihat saja</span>
+                                @endauth
                             </td>
                         </tr>
                     @empty
@@ -80,6 +86,7 @@
                         <p class="text-sm text-slate-500">{{ $koordinator->rt?->label ?? '-' }} · {{ $koordinator->anggota_count }} anggota</p>
                     </div>
                 </div>
+                @auth
                 <div class="mt-3 grid grid-cols-2 gap-2">
                     <a href="{{ route('koordinator.edit', $koordinator) }}" class="btn-ghost !w-full !text-xs">Ubah</a>
                     <form action="{{ route('koordinator.destroy', $koordinator) }}" method="POST" onsubmit="return confirm('Hapus koordinator {{ e($koordinator->nama) }}? {{ $koordinator->anggota_count }} anggota akan dipindahkan ke Tanpa koordinator.');">
@@ -88,6 +95,7 @@
                         <button type="submit" class="btn-danger !w-full !text-xs">Hapus</button>
                     </form>
                 </div>
+                @endauth
             </div>
         @empty
             <div class="card px-4 py-10 text-center text-sm text-slate-500">Belum ada data koordinator.</div>

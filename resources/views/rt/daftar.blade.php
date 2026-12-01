@@ -9,10 +9,12 @@
             <h1 class="text-2xl font-bold tracking-tight text-slate-900">Daftar RT</h1>
             <p class="mt-1 text-sm text-slate-600">Kelola data RT, ubah nama/nomor, atau hapus RT.</p>
         </div>
+        @auth
         <a href="{{ route('rt.create') }}" class="btn-primary">
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
             Tambah RT
         </a>
+        @endauth
     </div>
 
     <div class="hidden overflow-hidden card md:block">
@@ -41,6 +43,7 @@
                             <td class="px-5 py-3 text-slate-700">{{ $rt->dpt }}</td>
                             <td class="px-5 py-3 text-slate-700">{{ $rt->dpt > 0 ? number_format($rt->anggota_count / $rt->dpt * 100, 1) . '%' : '-' }}</td>
                             <td class="px-5 py-3">
+                                @auth
                                 <div class="flex justify-end gap-2">
                                     <a href="{{ route('rt.edit', $rt) }}" class="btn-ghost !px-2.5 !py-1.5 !text-xs">Ubah</a>
                                     <form action="{{ route('rt.kosongkan', $rt) }}" method="POST" onsubmit="return confirm('Hapus semua data di {{ $rt->label }}? Semua koordinator dan anggota akan dihapus, tetapi RT tetap ada.');">
@@ -53,6 +56,9 @@
                                         <button type="submit" class="btn-danger !px-2.5 !py-1.5 !text-xs">Hapus</button>
                                     </form>
                                 </div>
+                                @else
+                                <span class="text-xs text-slate-400">Lihat saja</span>
+                                @endauth
                             </td>
                         </tr>
                     @empty
@@ -77,6 +83,7 @@
                         <div><span class="font-semibold text-slate-700">{{ $rt->dpt }}</span> DPT</div>
                     </div>
                 </div>
+                @auth
                 <div class="mt-3 grid grid-cols-3 gap-2">
                     <a href="{{ route('rt.edit', $rt) }}" class="btn-ghost !w-full !text-xs">Ubah</a>
                     <form action="{{ route('rt.kosongkan', $rt) }}" method="POST" onsubmit="return confirm('Hapus semua data di {{ $rt->label }}? Semua koordinator dan anggota akan dihapus, tetapi RT tetap ada.');">
@@ -89,6 +96,7 @@
                         <button type="submit" class="btn-danger !w-full !text-xs">Hapus RT</button>
                     </form>
                 </div>
+                @endauth
             </div>
         @empty
             <div class="card px-4 py-10 text-center text-sm text-slate-500">Belum ada data RT.</div>
