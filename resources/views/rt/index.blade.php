@@ -277,6 +277,11 @@
                             <div class="min-w-0">
                                 <p class="text-sm font-semibold text-slate-900"><span data-bulk-count>0</span> anggota dipilih</p>
                                 <p class="text-xs text-slate-500">Pilih anggota dalam {{ $rt->label }}, lalu pindahkan ke koordinator tujuan.</p>
+                                <div class="mt-2">
+                                    <label class="sr-only" for="bulk-search-{{ $rt->id }}">Cari anggota di {{ $rt->label }}</label>
+                                    <input id="bulk-search-{{ $rt->id }}" type="search" class="input !py-2 !text-sm" placeholder="Cari anggota di {{ $rt->label }}..." data-bulk-search>
+                                    <p class="mt-1 text-xs text-slate-500" aria-live="polite" data-bulk-search-results></p>
+                                </div>
                             </div>
                             <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
                                 <label class="sr-only" for="bulk-target-{{ $rt->id }}">Pindahkan ke</label>
@@ -591,8 +596,12 @@
         function clearBulkSelection(panel) {
             panel.querySelectorAll('.anggota-select').forEach((c) => { c.checked = false; });
             const bar = panel.querySelector('[data-bulk-bar]');
-            if (bar) { bar.querySelector('[data-bulk-target]').value = ''; setBulkStatus(bar); }
-            syncBulkState(panel);
+            if (bar) {
+                bar.querySelector('[data-bulk-target]').value = '';
+                bar.querySelector('[data-bulk-search]').value = '';
+                setBulkStatus(bar);
+            }
+            applyFilter(true);
         }
 
         function setBulkStatus(bar, message, type) {
@@ -603,7 +612,7 @@
             el.className = 'mt-2 text-xs ' + (type === 'error' ? 'text-rose-700' : 'text-emerald-700');
         }
 
-        function applyFilter() {
+        function applyFilter(preserveCollapse = false) {
             const q = normalize(input ? input.value : '');
             let visibleTotal = 0;
             let firstMatchRt = null;
@@ -611,9 +620,12 @@
 
             panels.forEach((panel) => {
                 const items = Array.from(panel.querySelectorAll('.anggota-item'));
+                const panelQuery = normalize(panel.querySelector('[data-bulk-search]')?.value || '');
+                const isSearching = Boolean(q || panelQuery);
                 let visibleInPanel = 0;
                 items.forEach((item) => {
-                    const match = !q || normalize(item.dataset.nama || item.textContent).includes(q);
+                    const normalizedName = normalize(item.dataset.nama || item.textContent);
+                    const match = (!q || normalizedName.includes(q)) && (!panelQuery || normalizedName.includes(panelQuery));
                     item.style.display = match ? '' : 'none';
                     if (match) visibleInPanel++;
                 });
@@ -621,13 +633,15 @@
                 if (q && visibleInPanel > 0 && !firstMatchRt) firstMatchRt = panel.dataset.rtPanel;
                 const tab = tabs.find((t) => t.dataset.rtTab === panel.dataset.rtPanel);
                 const count = tab?.querySelector('.rt-tab-count');
-                if (count) count.textContent = q ? visibleInPanel : items.length;
+                if (count) count.textContent = isSearching ? visibleInPanel : items.length;
 
                 panel.querySelectorAll('[data-collapse-container]').forEach((container) => {
                     const hasVisible = Array.from(container.querySelectorAll('.anggota-item')).some((i) => i.style.display !== 'none');
-                    if (q) setCollapse(container, hasVisible);
-                    else if (container.querySelector('[data-bulk-bar]')?.dataset.keepOpen !== '1') setCollapse(container, false);
+                    if (isSearching) setCollapse(container, hasVisible);
+                    else if (!preserveCollapse && container.querySelector('[data-bulk-bar]')?.dataset.keepOpen !== '1') setCollapse(container, false);
                 });
+                const searchResults = panel.querySelector('[data-bulk-search-results]');
+                if (searchResults) searchResults.textContent = panelQuery ? `${visibleInPanel} anggota ditemukan` : '';
                 syncBulkState(panel);
             });
 
@@ -681,6 +695,10 @@
 
         document.querySelectorAll('[data-bulk-target]').forEach((sel) => {
             sel.addEventListener('change', () => syncBulkState(sel.closest('[data-rt-panel]')));
+        });
+
+        document.querySelectorAll('[data-bulk-search]').forEach((search) => {
+            search.addEventListener('input', applyFilter);
         });
 
         async function bulkMove(panel) {

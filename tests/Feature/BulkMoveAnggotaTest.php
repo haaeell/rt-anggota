@@ -13,6 +13,18 @@ class BulkMoveAnggotaTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_dashboard_renders_search_for_bulk_member_selection(): void
+    {
+        $user = User::factory()->create();
+        Rt::create(['nomor' => '01']);
+
+        $response = $this->actingAs($user)->get(route('rt.index'));
+
+        $response->assertOk()
+            ->assertSee('data-bulk-search', false)
+            ->assertSee('Cari anggota di RT 01...', false);
+    }
+
     public function test_can_bulk_move_anggota_to_koordinator_in_same_rt(): void
     {
         $user = User::factory()->create();
