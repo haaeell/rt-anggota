@@ -93,6 +93,50 @@ class AnggotaController extends Controller
         return redirect()->route('rt.index')->with('success', 'Anggota '.$nama.' berhasil dihapus.');
     }
 
+    public function bulkMove(Request $request)
+    {
+        $data = $request->validate([
+            'rt_id' => ['required', 'exists:rts,id'],
+            'koordinator_id' => [
+                'nullable',
+                Rule::exists('koordinator', 'id')->where(fn ($q) => $q->where('rt_id', $request->input('rt_id'))),
+            ],
+            'anggota_ids' => ['required', 'array', 'min:1'],
+            'anggota_ids.*' => ['distinct', 'integer', Rule::exists('anggota', 'id')->where(fn ($q) => $q->where('rt_id', $request->input('rt_id')))],
+        ], [], [
+            'rt_id' => 'RT',
+            'koordinator_id' => 'koordinator',
+            'anggota_ids' => 'anggota',
+            'anggota_ids.*' => 'anggota',
+        ]);
+
+        $koordinatorId = $data['koordinator_id'] ?: null;
+        $ids = collect($data['anggota_ids'])->map(fn ($id) => (int) $id)->unique()->values();
+
+        $updated = Anggota::query()
+            ->where('rt_id', $data['rt_id'])
+            ->whereIn('id', $ids)
+            ->update(['koordinator_id' => $koordinatorId]);
+
+        $target = 'Tanpa koordinator';
+        if ($koordinatorId) {
+            $target = Koordinator::query()->where('rt_id', $data['rt_id'])->find($koordinatorId)?->nama ?? $target;
+        }
+
+        $message = $updated.' anggota dipindahkan ke '.$target.'.';
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => $message,
+                'updated' => $updated,
+                'koordinator_id' => $koordinatorId,
+                'anggota_ids' => $ids->all(),
+            ]);
+        }
+
+        return redirect()->route('rt.index')->with('success', $message);
+    }
+
     public function importForm(): View
     {
         return view('anggota.import');

@@ -34,6 +34,7 @@ Route::middleware('auth')->group(function () {
     Route::get('anggota/import', [AnggotaController::class, 'importForm'])->name('anggota.import.form');
     Route::post('anggota/import', [AnggotaController::class, 'import'])->name('anggota.import');
     Route::get('anggota/template', [AnggotaController::class, 'template'])->name('anggota.import.template');
+    Route::post('anggota/bulk-move', [AnggotaController::class, 'bulkMove'])->name('anggota.bulk-move');
     Route::resource('anggota', AnggotaController::class)
         ->except(['index', 'show'])
         ->parameters(['anggota' => 'anggota']);

@@ -8,7 +8,7 @@
         $isPublicShare = $publicShare ?? false;
         $isSingleRtShare = $singleRtShare ?? false;
     @endphp
-    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+    <div class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between print:hidden">
         <div class="min-w-0">
             <div class="mb-2 inline-flex items-center gap-2 rounded-full border {{ $isPublicShare ? 'border-slate-200 bg-slate-50 text-slate-700' : 'border-red-100 bg-red-50 text-red-700' }} px-3 py-1 text-xs font-semibold">
                 <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z"/></svg>
@@ -17,7 +17,7 @@
             <h1 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">{{ $isSingleRtShare ? ($rts->first()?->label ?? 'Rekap RT') : 'Rekap Suara' }}</h1>
             <p class="mt-1 text-sm text-slate-600">{{ $isPublicShare ? 'Tampilan read-only. Data hanya dapat dilihat, tidak dapat diubah.' : 'Ringkasan koordinator dan anggota di setiap RT, lengkap dengan analisis data.' }}</p>
         </div>
-        <div class="grid grid-cols-2 gap-2 print:hidden sm:flex sm:flex-wrap">
+        <div class="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
             @auth
                 @unless($isPublicShare)
                 <a href="{{ route('anggota.import.form') }}" class="btn-ghost !w-full sm:!w-auto">
@@ -26,11 +26,42 @@
                 </a>
                 @endunless
             @endauth
-            <button type="button" onclick="window.print()" class="btn-ghost !w-full sm:!w-auto {{ auth()->check() && !($isPublicShare ?? false) ? '' : 'col-span-2' }}">
+            <button type="button" onclick="prepareRekapPrint(); window.print();" class="btn-ghost !w-full sm:!w-auto {{ auth()->check() && !($isPublicShare ?? false) ? '' : 'col-span-2' }}">
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-5a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v5a1 1 0 0 1-1 1h-2M6 14h12v7H6v-7Z"/></svg>
                 Cetak
             </button>
         </div>
+    </div>
+
+    <div class="hidden print:block">
+        <h1 class="text-xl font-bold text-black">{{ $isSingleRtShare ? ($rts->first()?->label ?? 'Rekap RT') : 'Rekap Suara' }}</h1>
+    </div>
+
+    <div class="hidden print:block print-summary">
+        <h2 class="print-summary-title">Rekap per RT</h2>
+        <table class="print-table print-summary-table">
+            <thead>
+                <tr>
+                    <th>RT</th>
+                    <th>DPT</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($rts as $rt)
+                    <tr>
+                        <td>{{ $rt->label }}</td>
+                        <td>{{ number_format($rt->dpt) }}</td>
+                        <td>{{ number_format($rt->anggota_count) }}</td>
+                    </tr>
+                @endforeach
+                <tr class="print-summary-total">
+                    <th>Total keseluruhan ({{ number_format($summary['rt']) }} RT)</th>
+                    <td>{{ number_format($summary['dpt']) }}</td>
+                    <td>{{ number_format($summary['anggota']) }}</td>
+                </tr>
+            </tbody>
+        </table>
     </div>
 
     @auth
@@ -59,7 +90,7 @@
     @endif
     @endauth
 
-    <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+    <div class="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4 print:hidden">
         <div class="card p-4 sm:p-5">
             <div class="flex items-start justify-between gap-2">
                 <p class="text-xs font-medium text-slate-500 sm:text-sm">Total DPT</p>
@@ -108,7 +139,7 @@
         </div>
     </div>
 
-    <div class="card overflow-hidden">
+    <div class="card overflow-hidden print:hidden">
         <div class="border-b border-slate-200 px-4 py-4 sm:px-5">
             <div class="flex items-center gap-2">
                 <div class="rounded-lg bg-red-50 p-2 text-red-700"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/></svg></div>
@@ -162,7 +193,7 @@
     </div>
 
         @if ($rts->isNotEmpty())
-            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between print:hidden">
                 <div class="relative w-full sm:max-w-md">
                     <label for="cariAnggota" class="sr-only">Cari nama anggota</label>
                     <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400">
@@ -185,7 +216,8 @@
         @endif
 
         @forelse ($rts as $rt)
-            <section class="card rt-card overflow-hidden {{ $loop->first ? '' : 'hidden' }} print:!block" data-rt-panel="{{ $rt->id }}" data-rt-label="{{ $rt->label }}">
+            <section class="rt-card {{ $loop->first ? '' : 'hidden' }} print:!block" data-rt-panel="{{ $rt->id }}" data-rt-label="{{ $rt->label }}">
+                <div class="card overflow-hidden print:hidden">
                 <div class="flex flex-col gap-4 border-b border-slate-200 px-4 py-4 sm:px-5 lg:flex-row lg:items-start lg:justify-between">
                     <div class="min-w-0">
                         <div class="flex flex-wrap items-center gap-2">
@@ -203,6 +235,10 @@
                     @auth
                     @unless($isPublicShare)
                     <div class="grid grid-cols-2 gap-2 print:hidden sm:flex sm:flex-wrap">
+                        <button type="button" class="btn-ghost !w-full sm:!w-auto" data-select-mode-toggle="{{ $rt->id }}" aria-pressed="false">
+                            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
+                            <span data-select-mode-label>Pilih Anggota</span>
+                        </button>
                         <a href="{{ route('koordinator.create', ['rt_id' => $rt->id]) }}" class="btn-primary !w-full !px-3 !py-2 !text-xs sm:!w-auto sm:!text-sm"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>Koordinator</a>
                         <a href="{{ route('anggota.create', ['rt_id' => $rt->id]) }}" class="btn-primary !w-full !px-3 !py-2 !text-xs sm:!w-auto sm:!text-sm"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/></svg>Anggota</a>
                         <a href="{{ route('rt.edit', $rt) }}" class="btn-ghost !w-full sm:!w-auto"><svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L10.582 16.07a4.5 4.5 0 0 1-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 0 1 1.13-1.897l8.932-8.931Z"/></svg>Ubah</a>
@@ -236,10 +272,33 @@
                             </form>
                         </div>
                     </div>
+                    <div class="hidden rounded-xl border border-red-200 bg-red-50/60 p-3 print:hidden" data-bulk-bar="{{ $rt->id }}">
+                        <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                            <div class="min-w-0">
+                                <p class="text-sm font-semibold text-slate-900"><span data-bulk-count>0</span> anggota dipilih</p>
+                                <p class="text-xs text-slate-500">Pilih anggota dalam {{ $rt->label }}, lalu pindahkan ke koordinator tujuan.</p>
+                            </div>
+                            <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
+                                <label class="sr-only" for="bulk-target-{{ $rt->id }}">Pindahkan ke</label>
+                                <select id="bulk-target-{{ $rt->id }}" class="input !py-2 !text-sm sm:!w-64" data-bulk-target>
+                                    <option value="">Pindah ke...</option>
+                                    <option value="__none__">Tanpa koordinator</option>
+                                    @foreach ($rt->daftarKoordinator as $koordinator)
+                                        <option value="{{ $koordinator->id }}">{{ $koordinator->nama }}</option>
+                                    @endforeach
+                                </select>
+                                <div class="grid grid-cols-2 gap-2 sm:flex">
+                                    <button type="button" class="btn-primary !min-h-[40px] !px-3 !py-2 !text-xs" data-bulk-apply disabled>Pindahkan</button>
+                                    <button type="button" class="btn-ghost !min-h-[40px] !px-3 !py-2 !text-xs" data-bulk-cancel>Batal</button>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="mt-2 hidden text-xs" data-bulk-status></p>
+                    </div>
                     @endunless
                     @endauth
                     @forelse ($rt->daftarKoordinator as $koordinator)
-                        <div class="rounded-xl border border-red-100 bg-red-50/30" data-collapse-container>
+                        <div class="rounded-xl border border-red-100 bg-red-50/30" data-collapse-container data-group-container data-group-id="{{ $koordinator->id }}">
                             <div class="flex flex-col gap-3 border-b border-red-100 px-4 py-4 sm:flex-row sm:items-start sm:justify-between">
                                 <button type="button" class="group flex min-w-0 flex-1 items-start gap-3 text-left" data-collapse-toggle aria-expanded="false" aria-controls="koordinator-{{ $koordinator->id }}">
                                     <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-700">
@@ -247,9 +306,9 @@
                                     </div>
                                     <div class="min-w-0 flex-1">
                                         <div class="flex flex-wrap items-center gap-2">
-                                            <h3 class="break-words font-semibold text-slate-900">{{ $koordinator->nama }}</h3>
+                                            <h3 class="break-words font-semibold text-slate-900" data-group-name>{{ $koordinator->nama }}</h3>
                                             <span class="rounded-full bg-red-100 px-2.5 py-1 text-xs font-semibold text-red-800">Koordinator</span>
-                                            <span class="text-xs text-slate-500">{{ $koordinator->anggota->count() }} anggota</span>
+                                            <span class="text-xs text-slate-500" data-group-count>{{ $koordinator->anggota->count() }} anggota</span>
                                         </div>
                                         <p class="mt-1 text-xs text-slate-400 print:hidden">Klik untuk lihat/sembunyikan anggota</p>
                                     </div>
@@ -257,7 +316,11 @@
                                 </button>
                                 @auth
                                 @unless($isPublicShare)
-                                <div class="grid grid-cols-3 gap-2 print:hidden sm:flex sm:flex-wrap">
+                                <div class="grid grid-cols-4 gap-2 print:hidden sm:flex sm:flex-wrap sm:items-center">
+                                    <label class="hidden items-center gap-1.5 rounded-lg border border-red-200 bg-white px-2 py-1.5 text-xs font-medium text-slate-600 sm:min-h-[38px]" data-select-control>
+                                        <input type="checkbox" class="rounded border-slate-300 text-red-700 focus:ring-red-500" data-select-all>
+                                        <span>Pilih grup</span>
+                                    </label>
                                     <a href="{{ route('anggota.create', ['rt_id' => $rt->id, 'koordinator_id' => $koordinator->id]) }}" class="btn-ghost !min-h-[38px] !px-2 !py-1.5 !text-xs">Tambah</a>
                                     <a href="{{ route('koordinator.edit', $koordinator) }}" class="btn-ghost !min-h-[38px] !px-2 !py-1.5 !text-xs">Ubah</a>
                                     <form action="{{ route('koordinator.destroy', $koordinator) }}" method="POST" onsubmit="return confirm('Hapus koordinator {{ e($koordinator->nama) }}? {{ $koordinator->anggota->count() }} anggota akan dipindahkan ke Tanpa koordinator.');">
@@ -270,55 +333,14 @@
                                 @endauth
                             </div>
                             <div id="koordinator-{{ $koordinator->id }}" class="hidden px-3 py-3 print:!block sm:px-4 sm:py-4" data-collapse-content>
-                                @if ($koordinator->anggota->isEmpty())
-                                    <p class="text-sm text-slate-500">Belum ada anggota.</p>
-                                @else
-                                    <ul class="space-y-2">
-                                        @foreach ($koordinator->anggota as $item)
-                                            <li class="anggota-item flex flex-col gap-2 rounded-lg border border-red-100 bg-white px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between" data-nama="{{ strtolower($item->nama) }}">
-                                                <div class="flex min-w-0 items-center gap-2 text-sm text-slate-800">
-                                                    <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-red-400"></span>
-                                                    <span class="break-words">{{ $item->nama }}</span>
-                                                </div>
-                                                @auth
-                                                @unless($isPublicShare)
-                                                <div class="grid grid-cols-2 gap-2 print:hidden sm:flex">
-                                                    <a href="{{ route('anggota.edit', $item) }}" class="btn-ghost !min-h-[36px] !px-2.5 !py-1.5 !text-xs">Ubah</a>
-                                                    <form action="{{ route('anggota.destroy', $item) }}" method="POST" onsubmit="return confirm('Hapus anggota {{ e($item->nama) }}?');">
-                                                        @csrf
-                                                        @method('DELETE')
-                                                        <button type="submit" class="btn-danger !min-h-[36px] !w-full !px-2.5 !py-1.5 !text-xs">Hapus</button>
-                                                    </form>
-                                                </div>
-                                                @endunless
-                                                @endauth
-                                            </li>
-                                        @endforeach
-                                    </ul>
-                                @endif
-                            </div>
-                        </div>
-                    @empty
-                        <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">
-                            Belum ada koordinator.
-                        </div>
-                    @endforelse
-
-                    @if ($rt->anggotaTanpaKoordinator->isNotEmpty())
-                        <div class="rounded-xl border border-slate-200 bg-slate-50/70" data-collapse-container>
-                            <button type="button" class="flex w-full items-center gap-3 border-b border-slate-200 px-4 py-4 text-left" data-collapse-toggle aria-expanded="false" aria-controls="tanpa-koordinator-{{ $rt->id }}">
-                                <div class="min-w-0 flex-1">
-                                    <h3 class="font-semibold text-slate-900">Tanpa koordinator</h3>
-                                    <p class="text-xs text-slate-500">{{ $rt->anggotaTanpaKoordinator->count() }} anggota · Klik untuk lihat/sembunyikan</p>
-                                </div>
-                                <svg class="h-5 w-5 shrink-0 text-slate-400 transition-transform print:hidden" data-collapse-icon fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
-                            </button>
-                            <div id="tanpa-koordinator-{{ $rt->id }}" class="hidden px-3 py-3 print:!block sm:px-4 sm:py-4" data-collapse-content>
-                                <ul class="space-y-2">
-                                    @foreach ($rt->anggotaTanpaKoordinator as $item)
-                                        <li class="anggota-item flex flex-col gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between" data-nama="{{ strtolower($item->nama) }}">
+                                <ul class="space-y-2" data-group-list>
+                                    @foreach ($koordinator->anggota as $item)
+                                        <li class="anggota-item flex flex-col gap-2 rounded-lg border border-red-100 bg-white px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between" data-anggota-id="{{ $item->id }}" data-group-id="{{ $koordinator->id }}" data-nama="{{ strtolower($item->nama) }}">
                                             <div class="flex min-w-0 items-center gap-2 text-sm text-slate-800">
-                                                <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400"></span>
+                                                <label class="hidden shrink-0 items-center" data-select-control>
+                                                    <input type="checkbox" class="anggota-select rounded border-slate-300 text-red-700 focus:ring-red-500" value="{{ $item->id }}" aria-label="Pilih {{ $item->nama }}">
+                                                </label>
+                                                <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-red-400"></span>
                                                 <span class="break-words">{{ $item->nama }}</span>
                                             </div>
                                             @auth
@@ -336,13 +358,124 @@
                                         </li>
                                     @endforeach
                                 </ul>
+                                <p class="text-sm text-slate-500 {{ $koordinator->anggota->isNotEmpty() ? 'hidden' : '' }}" data-empty-group>Belum ada anggota.</p>
                             </div>
                         </div>
-                    @endif
+                    @empty
+                        <div class="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">
+                            Belum ada koordinator.
+                        </div>
+                    @endforelse
+
+                    <div class="rounded-xl border border-slate-200 bg-slate-50/70 {{ $rt->anggotaTanpaKoordinator->isEmpty() ? 'hidden' : '' }}" data-collapse-container data-group-container data-group-id="" data-tanpa-koordinator-group>
+                        <div class="flex flex-col gap-3 border-b border-slate-200 px-4 py-4 sm:flex-row sm:items-start sm:justify-between">
+                            <button type="button" class="flex min-w-0 flex-1 items-center gap-3 text-left" data-collapse-toggle aria-expanded="false" aria-controls="tanpa-koordinator-{{ $rt->id }}">
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex flex-wrap items-center gap-2">
+                                        <h3 class="font-semibold text-slate-900" data-group-name>Tanpa koordinator</h3>
+                                        <span class="text-xs text-slate-500" data-group-count>{{ $rt->anggotaTanpaKoordinator->count() }} anggota</span>
+                                    </div>
+                                    <p class="text-xs text-slate-500">Klik untuk lihat/sembunyikan</p>
+                                </div>
+                                <svg class="h-5 w-5 shrink-0 text-slate-400 transition-transform print:hidden" data-collapse-icon fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="m19.5 8.25-7.5 7.5-7.5-7.5"/></svg>
+                            </button>
+                            @auth
+                            @unless($isPublicShare)
+                            <label class="hidden items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-medium text-slate-600 print:hidden sm:min-h-[38px]" data-select-control>
+                                <input type="checkbox" class="rounded border-slate-300 text-red-700 focus:ring-red-500" data-select-all>
+                                <span>Pilih grup</span>
+                            </label>
+                            @endunless
+                            @endauth
+                        </div>
+                        <div id="tanpa-koordinator-{{ $rt->id }}" class="hidden px-3 py-3 print:!block sm:px-4 sm:py-4" data-collapse-content>
+                            <ul class="space-y-2" data-group-list>
+                                @foreach ($rt->anggotaTanpaKoordinator as $item)
+                                    <li class="anggota-item flex flex-col gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2.5 sm:flex-row sm:items-center sm:justify-between" data-anggota-id="{{ $item->id }}" data-group-id="" data-nama="{{ strtolower($item->nama) }}">
+                                        <div class="flex min-w-0 items-center gap-2 text-sm text-slate-800">
+                                            <label class="hidden shrink-0 items-center" data-select-control>
+                                                <input type="checkbox" class="anggota-select rounded border-slate-300 text-red-700 focus:ring-red-500" value="{{ $item->id }}" aria-label="Pilih {{ $item->nama }}">
+                                            </label>
+                                            <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-slate-400"></span>
+                                            <span class="break-words">{{ $item->nama }}</span>
+                                        </div>
+                                        @auth
+                                        @unless($isPublicShare)
+                                        <div class="grid grid-cols-2 gap-2 print:hidden sm:flex">
+                                            <a href="{{ route('anggota.edit', $item) }}" class="btn-ghost !min-h-[36px] !px-2.5 !py-1.5 !text-xs">Ubah</a>
+                                            <form action="{{ route('anggota.destroy', $item) }}" method="POST" onsubmit="return confirm('Hapus anggota {{ e($item->nama) }}?');">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="submit" class="btn-danger !min-h-[36px] !w-full !px-2.5 !py-1.5 !text-xs">Hapus</button>
+                                            </form>
+                                        </div>
+                                        @endunless
+                                        @endauth
+                                    </li>
+                                @endforeach
+                            </ul>
+                            <p class="text-sm text-slate-500 {{ $rt->anggotaTanpaKoordinator->isNotEmpty() ? 'hidden' : '' }}" data-empty-group>Belum ada anggota.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="hidden print:block print-report {{ $loop->first ? '' : 'print-rt-new-page' }}">
+                    <div class="print-rt">
+                        <table class="print-table">
+                            <thead>
+                                <tr>
+                                    <th colspan="3" class="print-table-rt-title">{{ $rt->label }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($rt->daftarKoordinator as $koordinator)
+                                    <tr class="print-group-row">
+                                            <th colspan="3">Koordinator: {{ $koordinator->nama }}</th>
+                                    </tr>
+                                    @foreach ($koordinator->anggota->chunk(3) as $anggotaRow)
+                                            <tr class="print-member-row">
+                                                @foreach ($anggotaRow as $item)
+                                                    <td>{{ $item->nama }}</td>
+                                                @endforeach
+                                                @for ($column = $anggotaRow->count(); $column < 3; $column++)
+                                                    <td></td>
+                                                @endfor
+                                            </tr>
+                                    @endforeach
+                                @endforeach
+
+                                @if ($rt->anggotaTanpaKoordinator->isNotEmpty())
+                                    @foreach ($rt->anggotaTanpaKoordinator->chunk(3) as $anggotaRow)
+                                            <tr class="print-member-row">
+                                                @foreach ($anggotaRow as $item)
+                                                    <td>{{ $item->nama }}</td>
+                                                @endforeach
+                                                @for ($column = $anggotaRow->count(); $column < 3; $column++)
+                                                    <td></td>
+                                                @endfor
+                                            </tr>
+                                    @endforeach
+                                @endif
+
+                                @if ($rt->anggota_count === 0)
+                                    <tr>
+                                        <td colspan="3" class="print-empty">Belum ada anggota di RT ini.</td>
+                                    </tr>
+                                @endif
+                                <tr class="print-rt-summary">
+                                    <td colspan="3">
+                                        <strong>Rekap {{ $rt->label }}</strong>
+                                        · DPT: {{ number_format($rt->dpt) }}
+                                        · Total: {{ number_format($rt->anggota_count) }}
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </section>
         @empty
-            <div class="card px-4 py-14 text-center sm:px-6">
+            <div class="card px-4 py-14 text-center sm:px-6 print:hidden">
                 <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-600">
                     <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 0 0 3.741-.479 3 3 0 0 0-4.682-2.72m.94 3.198.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0 1 12 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 0 1 6 18.719m12 0a5.971 5.971 0 0 0-.941-3.197m0 0A5.995 5.995 0 0 0 12 12.75a5.995 5.995 0 0 0-5.058 2.772m0 0a3 3 0 0 0-4.681 2.72 8.986 8.986 0 0 0 3.74.477m.94-3.197a5.971 5.971 0 0 0-.94 3.197M15 6.75a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm6 3a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Zm-13.5 0a2.25 2.25 0 1 1-4.5 0 2.25 2.25 0 0 1 4.5 0Z"/></svg>
                 </div>
@@ -358,12 +491,15 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script>
     (function () {
+        const csrf = @json(csrf_token());
+        const bulkMoveUrl = @json(route('anggota.bulk-move'));
+
         document.querySelectorAll('[data-copy-link]').forEach((btn) => {
             btn.addEventListener('click', async () => {
                 const url = btn.dataset.copyLink;
                 try { await navigator.clipboard.writeText(url); btn.textContent = 'Tersalin'; }
                 catch (_) { const i = document.createElement('input'); i.value = url; document.body.appendChild(i); i.select(); document.execCommand('copy'); i.remove(); btn.textContent = 'Tersalin'; }
-                setTimeout(() => btn.textContent = btn.classList.contains('!text-xs') && !btn.textContent.includes('Link') ? 'Salin' : 'Salin Link'.length && btn.dataset.copyLink ? (btn.closest('.card.p-4') && !btn.closest('[data-rt-panel]') ? 'Salin' : 'Salin Link') : 'Salin', 1400);
+                setTimeout(() => { btn.textContent = btn.closest('[data-rt-panel]') ? 'Salin Link' : 'Salin'; }, 1400);
             });
         });
 
@@ -417,6 +553,56 @@
             });
         });
 
+        function visibleItems(panel) {
+            return Array.from(panel.querySelectorAll('.anggota-item')).filter((i) => i.style.display !== 'none');
+        }
+
+        function updateGroupCounts(panel) {
+            panel.querySelectorAll('[data-group-container]').forEach((group) => {
+                const count = group.querySelectorAll('.anggota-item').length;
+                const countEl = group.querySelector('[data-group-count]');
+                if (countEl) countEl.textContent = count + ' anggota';
+            });
+        }
+
+        function syncBulkState(panel) {
+            const bar = panel.querySelector('[data-bulk-bar]');
+            const toggle = panel.querySelector('[data-select-mode-toggle]');
+            if (!bar || !toggle) return;
+            const active = toggle.getAttribute('aria-pressed') === 'true';
+            bar.classList.toggle('hidden', !active);
+            panel.querySelectorAll('[data-select-control]').forEach((el) => {
+                el.classList.toggle('hidden', !active);
+                el.classList.toggle('inline-flex', active);
+            });
+            panel.querySelectorAll('[data-select-all]').forEach((all) => {
+                const group = all.closest('[data-group-container]');
+                const items = Array.from(group.querySelectorAll('.anggota-select')).filter((c) => c.closest('.anggota-item').style.display !== 'none');
+                const checked = items.filter((c) => c.checked);
+                all.checked = items.length > 0 && checked.length === items.length;
+                all.indeterminate = checked.length > 0 && checked.length < items.length;
+            });
+            const selected = panel.querySelectorAll('.anggota-select:checked');
+            bar.querySelector('[data-bulk-count]').textContent = selected.length;
+            const target = bar.querySelector('[data-bulk-target]');
+            bar.querySelector('[data-bulk-apply]').disabled = selected.length === 0 || !target.value;
+        }
+
+        function clearBulkSelection(panel) {
+            panel.querySelectorAll('.anggota-select').forEach((c) => { c.checked = false; });
+            const bar = panel.querySelector('[data-bulk-bar]');
+            if (bar) { bar.querySelector('[data-bulk-target]').value = ''; setBulkStatus(bar); }
+            syncBulkState(panel);
+        }
+
+        function setBulkStatus(bar, message, type) {
+            const el = bar.querySelector('[data-bulk-status]');
+            if (!el) return;
+            if (!message) { el.textContent = ''; el.className = 'mt-2 hidden text-xs'; return; }
+            el.textContent = message;
+            el.className = 'mt-2 text-xs ' + (type === 'error' ? 'text-rose-700' : 'text-emerald-700');
+        }
+
         function applyFilter() {
             const q = normalize(input ? input.value : '');
             let visibleTotal = 0;
@@ -440,8 +626,9 @@
                 panel.querySelectorAll('[data-collapse-container]').forEach((container) => {
                     const hasVisible = Array.from(container.querySelectorAll('.anggota-item')).some((i) => i.style.display !== 'none');
                     if (q) setCollapse(container, hasVisible);
-                    else setCollapse(container, false);
+                    else if (container.querySelector('[data-bulk-bar]')?.dataset.keepOpen !== '1') setCollapse(container, false);
                 });
+                syncBulkState(panel);
             });
 
             if (q) {
@@ -455,8 +642,106 @@
             if (hasil) hasil.textContent = q ? visibleTotal + ' anggota ditemukan' : '';
         }
 
+        document.querySelectorAll('[data-select-mode-toggle]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const panel = btn.closest('[data-rt-panel]');
+                const active = btn.getAttribute('aria-pressed') === 'true';
+                btn.setAttribute('aria-pressed', active ? 'false' : 'true');
+                btn.classList.toggle('!border-red-300', !active);
+                btn.classList.toggle('!bg-red-50', !active);
+                btn.classList.toggle('!text-red-800', !active);
+                btn.querySelector('[data-select-mode-label]').textContent = active ? 'Pilih Anggota' : 'Selesai Pilih';
+                if (active) clearBulkSelection(panel); else syncBulkState(panel);
+            });
+        });
+
+        document.querySelectorAll('[data-select-all]').forEach((all) => {
+            all.addEventListener('change', () => {
+                const panel = all.closest('[data-rt-panel]');
+                const group = all.closest('[data-group-container]');
+                group.querySelectorAll('.anggota-select').forEach((c) => {
+                    if (c.closest('.anggota-item').style.display !== 'none') c.checked = all.checked;
+                });
+                syncBulkState(panel);
+            });
+        });
+
+        document.querySelectorAll('.anggota-select').forEach((c) => {
+            c.addEventListener('change', () => syncBulkState(c.closest('[data-rt-panel]')));
+        });
+
+        document.querySelectorAll('[data-bulk-cancel]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const panel = btn.closest('[data-rt-panel]');
+                clearBulkSelection(panel);
+                const toggle = panel.querySelector('[data-select-mode-toggle]');
+                if (toggle && toggle.getAttribute('aria-pressed') === 'true') toggle.click();
+            });
+        });
+
+        document.querySelectorAll('[data-bulk-target]').forEach((sel) => {
+            sel.addEventListener('change', () => syncBulkState(sel.closest('[data-rt-panel]')));
+        });
+
+        async function bulkMove(panel) {
+            const bar = panel.querySelector('[data-bulk-bar]');
+            const target = bar.querySelector('[data-bulk-target]').value;
+            const ids = Array.from(panel.querySelectorAll('.anggota-select:checked')).map((c) => c.value);
+            if (!target || ids.length === 0) return;
+            const targetName = bar.querySelector('[data-bulk-target] option:checked').textContent;
+            if (!confirm(`Pindahkan ${ids.length} anggota ke ${targetName}?`)) return;
+
+            const applyBtn = bar.querySelector('[data-bulk-apply]');
+            applyBtn.disabled = true; applyBtn.textContent = 'Memindahkan...'; setBulkStatus(bar);
+            try {
+                const res = await fetch(bulkMoveUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json', 'X-CSRF-TOKEN': csrf },
+                    body: JSON.stringify({ rt_id: panel.dataset.rtPanel, koordinator_id: target === '__none__' ? '' : target, anggota_ids: ids })
+                });
+                const data = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(data.message || 'Gagal memindahkan anggota.');
+                const destId = target === '__none__' ? '' : String(target);
+                const destGroup = panel.querySelector(`[data-group-container][data-group-id="${destId}"]`);
+                if (destGroup) {
+                    destGroup.classList.remove('hidden');
+                    const list = destGroup.querySelector('[data-group-list]');
+                    ids.forEach((id) => {
+                        const item = panel.querySelector(`.anggota-item[data-anggota-id="${id}"]`);
+                        if (!item || !list) return;
+                        item.dataset.groupId = destId;
+                        const checkbox = item.querySelector('.anggota-select');
+                        if (checkbox) checkbox.checked = false;
+                        list.appendChild(item);
+                    });
+                    setCollapse(destGroup, true);
+                }
+
+                panel.querySelectorAll('[data-group-container]').forEach((group) => {
+                    const items = group.querySelectorAll('.anggota-item').length;
+                    const empty = group.querySelector('[data-empty-group]');
+                    if (empty) empty.classList.toggle('hidden', items > 0);
+                    if (group.hasAttribute('data-tanpa-koordinator-group')) group.classList.toggle('hidden', items === 0);
+                });
+
+                updateGroupCounts(panel);
+                clearBulkSelection(panel);
+                setBulkStatus(bar, data.message || 'Anggota berhasil dipindahkan.', 'success');
+            } catch (e) {
+                setBulkStatus(bar, e.message || 'Gagal memindahkan anggota.', 'error');
+            } finally {
+                applyBtn.textContent = 'Pindahkan';
+                syncBulkState(panel);
+            }
+        }
+
+        document.querySelectorAll('[data-bulk-apply]').forEach((btn) => {
+            btn.addEventListener('click', () => bulkMove(btn.closest('[data-rt-panel]')));
+        });
+
         if (input) input.addEventListener('input', applyFilter);
         if (tabs[0]) setActiveRt(tabs[0].dataset.rtTab);
+        panels.forEach(syncBulkState);
 
         const data = @json($chart);
         const grid = 'rgba(148,163,184,0.18)';

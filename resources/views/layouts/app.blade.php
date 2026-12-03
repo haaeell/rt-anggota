@@ -28,6 +28,38 @@
             .card { @apply rounded-2xl border border-slate-200 bg-white shadow-sm; }
         }
     </style>
+    <style>
+        @media print {
+            @page { margin: 12mm; }
+            body { background: #fff !important; color: #000 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            nav { display: none !important; }
+            header { display: none !important; }
+            aside { display: none !important; }
+            .print\:hidden { display: none !important; }
+            main { max-width: 100% !important; padding: 0 !important; margin: 0 !important; }
+            .rt-card { display: block !important; height: auto !important; overflow: visible !important; }
+            .print-report { display: block !important; height: auto !important; min-height: 1px !important; overflow: visible !important; }
+            .print-rt { height: auto !important; min-height: 1px !important; overflow: visible !important; }
+            .card { box-shadow: none !important; border: 1px solid #9ca3af !important; border-radius: 0 !important; background: #fff !important; }
+            .print-report { font-size: 12px; line-height: 1.4; color: #000; }
+            .print-rt { break-inside: auto; page-break-inside: auto; margin-bottom: 18px; }
+            .print-rt-new-page .print-rt { break-before: page; page-break-before: always; }
+            .print-table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 11px; }
+            .print-table thead { display: table-header-group; }
+            .print-table th, .print-table td { border: 1px solid #9ca3af; padding: 3px 5px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+            .print-table thead .print-table-rt-title { border: 0; border-bottom: 2px solid #111; padding: 0 0 4px; background: #fff; font-size: 13px; }
+            .print-table .print-group-row { break-inside: avoid; page-break-inside: avoid; break-after: avoid; page-break-after: avoid; }
+            .print-table .print-group-row th { background: #f3f4f6; font-weight: 700; }
+            .print-table .print-member-row { break-inside: avoid; page-break-inside: avoid; }
+            .print-table .print-empty { color: #4b5563; font-style: italic; }
+            .print-summary { break-after: page; page-break-after: always; margin: 12px 0 18px; }
+            .print-summary-title { font-size: 13px; font-weight: 700; margin: 0 0 5px; }
+            .print-summary-table { font-size: 10px; }
+            .print-summary-table td { text-align: center; font-weight: 700; }
+            .print-summary-table .print-summary-total th, .print-summary-table .print-summary-total td { border-top: 2px solid #111; background: #e5e7eb; font-weight: 700; }
+            .print-table .print-rt-summary { break-inside: avoid; page-break-inside: avoid; border-top: 2px solid #111; background: #f3f4f6; font-size: 10px; font-weight: 600; }
+        }
+    </style>
 </head>
 <body class="min-h-screen bg-slate-100 text-slate-900 antialiased">
 @php($isPublicShare = $publicShare ?? false)
@@ -110,7 +142,7 @@
 
     <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
         @if (session('success'))
-            <div class="mb-6 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            <div class="mb-6 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 print:hidden">
                 <svg class="mt-0.5 h-5 w-5 shrink-0 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75 11.25 15 15 9.75M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"/></svg>
                 <div>{{ session('success') }}</div>
             </div>
@@ -129,6 +161,53 @@
     });
 </script>
 @endunless
+<script>
+    let rekapPrintOriginal = null;
+
+    function prepareRekapPrint() {
+        if (rekapPrintOriginal !== null) {
+            return;
+        }
+
+        const main = document.querySelector('main');
+        const summary = document.querySelector('.print-summary');
+        const reports = [...document.querySelectorAll('.print-report')];
+
+        if (!main || reports.length === 0) {
+            return;
+        }
+
+        rekapPrintOriginal = main.innerHTML;
+        main.innerHTML = `
+            <div class="print-report">
+                <h1 class="text-xl font-bold text-black">Rekap Suara</h1>
+            </div>
+        `;
+
+        if (summary) {
+            main.appendChild(summary.cloneNode(true));
+        }
+
+        reports.forEach((report) => {
+            main.appendChild(report.cloneNode(true));
+        });
+    }
+
+    function restoreRekapPrint() {
+        if (rekapPrintOriginal === null) {
+            return;
+        }
+
+        const main = document.querySelector('main');
+        if (main) {
+            main.innerHTML = rekapPrintOriginal;
+        }
+        rekapPrintOriginal = null;
+    }
+
+    window.addEventListener('beforeprint', prepareRekapPrint);
+    window.addEventListener('afterprint', restoreRekapPrint);
+</script>
 @stack('scripts')
 </body>
 </html>
